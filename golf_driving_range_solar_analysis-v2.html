@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>รายงานวิเคราะห์การลงทุนโซล่าเซลล์สำหรับสนามไดร์ฟกอล์ฟ (ขนาด 250 kWp / งบประมาณ 5 ล้านบาท)</title>
+<style>
+  :root {
+    --primary: #1b4332;
+    --primary-light: #2d6a4f;
+    --accent: #d97706;
+    --accent-bg: #fef3c7;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --green-soft: #ecfdf5;
+    --blue-soft: #eff6ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Sarabun", "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 24px 16px;
+  }
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: #fff;
+    padding: 32px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 25px -5px rgba(27, 67, 50, 0.25);
+  }
+  header h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  header p {
+    font-size: 1rem;
+    opacity: 0.9;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .kpi-label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .kpi-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .kpi-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+  }
+  .card h2 {
+    font-size: 1.25rem;
+    color: var(--primary);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+  }
+  .alert-box {
+    background: var(--accent-bg);
+    border-left: 4px solid var(--accent);
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+  }
+  .alert-box strong {
+    color: #92400e;
+  }
+  .controls {
+    background: var(--green-soft);
+    border: 1px solid #a7f3d0;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+  }
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    height: 8px;
+    cursor: pointer;
+  }
+  .sim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .sim-box {
+    background: #fff;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid #d1fae5;
+  }
+  .sim-box span {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .sim-box strong {
+    font-size: 1.25rem;
+    color: var(--primary);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    margin-top: 8px;
+  }
+  th, td {
+    padding: 12px 14px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+  }
+  th:first-child, td:first-child {
+    text-align: left;
+  }
+  th {
+    background-color: #f1f5f9;
+    font-weight: 600;
+    color: var(--text);
+  }
+  tr:hover {
+    background-color: #f8fafc;
+  }
+  .highlight-row {
+    background-color: #ecfdf5;
+    font-weight: 600;
+  }
+  .bar-wrap {
+    background: #e2e8f0;
+    border-radius: 6px;
+    height: 12px;
+    overflow: hidden;
+    display: flex;
+    margin-top: 6px;
+  }
+  .bar-self { background: #2d6a4f; height: 100%; }
+  .bar-exp { background: #d97706; height: 100%; }
+  .legend {
+    display: flex;
+    gap: 16px;
+    font-size: 0.85rem;
+    margin-top: 8px;
+  }
+  .dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+  }
+  ul.clean {
+    padding-left: 20px;
+  }
+  ul.clean li {
+    margin-bottom: 8px;
+  }
+  footer {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">Feasibility & Cash Flow Analysis • กำลังผลิต 250 kWp / งบประมาณ 5,000,000 บาท</div>
+    <h1>การวิเคราะห์ความคุ้มค่าโครงการโซล่าเซลล์สำหรับสนามไดร์ฟกอล์ฟ (ขนาด 250 kW)</h1>
+    <p>จำลองโครงสร้างกำลังการผลิต 250 kWp (ต้นทุน 20,000 บาท/kW) แบ่งสัดส่วนเพื่อลดค่าไฟฟ้าในสนาม (Self-Consumption) และขายไฟฟ้าส่วนเกินคืนการไฟฟ้า (FiT)</p>
+  </header>
+
+  <div class="alert-box">
+    <strong>ข้อสังเกตสำคัญสำหรับธุรกิจสนามไดร์ฟกอล์ฟ:</strong> ช่วงเวลาที่ใช้ไฟฟ้าสูงสุดของสนามไดร์ฟคือ <strong>17:00 – 22:00 น.</strong> (เปิดไฟสปอร์ตไลท์สนาม) ซึ่งเป็นช่วงที่ไม่มีแสงอาทิตย์ ดังนั้นไฟที่ผลิตได้ในช่วงกลางวัน (09:00 – 16:30 น.) จะถูกใช้กับแอร์ คลับเฮาส์ โปรช็อป เครื่องจ่ายลูก และสำนักงานเป็นหลัก ส่วนที่เหลือจึงส่งขายคืนการไฟฟ้า ซึ่งอัตรารับซื้อคืน (2.20 บาท/หน่วย) ต่ำกว่าค่าไฟที่ประหยัดได้เอง (4.50 บาท/หน่วย) <strong>การบริหารสัดส่วนใช้เองให้สูงที่สุดจึงช่วยเร่งระยะเวลาคืนทุนได้มาก</strong>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">ขนาดกำลังการผลิตติดตั้ง</div>
+      <div class="kpi-value">250 kWp</div>
+      <div class="kpi-sub">งบลงทุน 5,000,000 บาท (เฉลี่ย 20,000 บ./kW)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">พลังงานไฟฟ้าที่ผลิตได้ต่อปี</div>
+      <div class="kpi-value">383,250 หน่วย</div>
+      <div class="kpi-sub">เฉลี่ย ~31,938 kWh/เดือน (PSH 4.2 ชม.)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">ผลตอบแทนสุทธิปีที่ 1 (กรณีมาตรฐาน)</div>
+      <div class="kpi-value">1,135,740 บาท</div>
+      <div class="kpi-sub">เฉลี่ย 94,645 บาท/เดือน (ใช้เอง 40% / ขาย 60%)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">ระยะเวลาคืนทุน (กรณีมาตรฐาน)</div>
+      <div class="kpi-value">4.45 ปี</div>
+      <div class="kpi-sub">กำไรสุทธิสะสม 25 ปี: 21.47 ล้านบาท</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1. เครื่องมือจำลองสัดส่วนการใช้ไฟเอง vs ขายคืนการไฟฟ้า (Interactive Simulator)</h2>
+    <div class="controls">
+      <div class="control-row">
+        <div>
+          <strong>ปรับสัดส่วนการใช้ไฟฟ้าในสนามช่วงกลางวัน (Self-Consumption): <span id="selfLabel" style="color:#1b4332;font-size:1.15rem;">40%</span></strong>
+          <div style="font-size:0.85rem;color:#475569;">สัดส่วนขายคืนการไฟฟ้า (Grid Export): <strong id="expLabel" style="color:#d97706;">60%</strong></div>
+        </div>
+        <div style="font-size:0.85rem;color:#475569;">
+          ค่าไฟ TOU On-Peak: <strong>4.50 บ./หน่วย</strong> | ขายคืน FiT: <strong>2.20 บ./หน่วย</strong>
+        </div>
+      </div>
+      <input type="range" id="selfSlider" min="10" max="90" step="5" value="40">
+      <div class="bar-wrap">
+        <div class="bar-self" id="barSelf" style="width:40%"></div>
+        <div class="bar-exp" id="barExp" style="width:60%"></div>
+      </div>
+      <div class="legend">
+        <div><span class="dot" style="background:#2d6a4f;"></span>ลดค่าไฟในสนาม (4.50 บ./หน่วย)</div>
+        <div><span class="dot" style="background:#d97706;"></span>รายได้ขายคืนการไฟฟ้า (2.20 บ./หน่วย)</div>
+      </div>
+
+      <div class="sim-grid">
+        <div class="sim-box">
+          <span>ประหยัดค่าไฟในสนาม (ปีที่ 1)</span>
+          <strong id="simSave">689,850 บาท</strong>
+        </div>
+        <div class="sim-box">
+          <span>รายได้ขายคืนการไฟฟ้า (ปีที่ 1)</span>
+          <strong id="simExp">505,890 บาท</strong>
+        </div>
+        <div class="sim-box">
+          <span>กระแสเงินสดสุทธิ/ปี (หลังหัก O&M)</span>
+          <strong id="simNet">1,135,740 บาท</strong>
+        </div>
+        <div class="sim-box">
+          <span>ระยะเวลาคืนทุน (Payback)</span>
+          <strong id="simPayback">4.45 ปี</strong>
+        </div>
+        <div class="sim-box">
+          <span>กำไรสุทธิสะสม 25 ปี</span>
+          <strong id="simProfit25">21,472,201 บาท</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. ตารางเปรียบเทียบ 3 รูปแบบการดำเนินงานของสนามไดร์ฟกอล์ฟ (ขนาด 250 kWp)</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>รูปแบบการใช้งาน</th>
+            <th>ใช้เอง / ขายคืน</th>
+            <th>หน่วยใช้เอง (kWh/ปี)</th>
+            <th>หน่วยขายคืน (kWh/ปี)</th>
+            <th>ลดค่าไฟ (บาท/ปี)</th>
+            <th>รายได้ขายไฟ (บาท/ปี)</th>
+            <th>สุทธิปีที่ 1 (หลังหัก O&M)</th>
+            <th>คืนทุน (ปี)</th>
+            <th>กำไรสุทธิ 25 ปี</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="highlight-row">
+            <td><strong>กรณี A: มาตรฐานสนามไดร์ฟ</strong><br><span style="font-weight:400;font-size:0.82rem;color:#475569;">มีออฟฟิศ โปรช็อป เครื่องจ่ายลูกเปิดกลางวัน</span></td>
+            <td>40% / 60%</td>
+            <td>153,300</td>
+            <td>229,950</td>
+            <td>689,850</td>
+            <td>505,890</td>
+            <td>1,135,740</td>
+            <td>4.45 ปี</td>
+            <td>21,472,201</td>
+          </tr>
+          <tr>
+            <td><strong>กรณี B: มีคาเฟ่ / คลับเฮาส์ / ห้องซิมูเลเตอร์</strong><br><span style="font-size:0.82rem;color:#64748b;">โหลดแอร์และบริการช่วงกลางวันสูง</span></td>
+            <td>60% / 40%</td>
+            <td>229,950</td>
+            <td>153,300</td>
+            <td>1,034,775</td>
+            <td>337,260</td>
+            <td>1,312,035</td>
+            <td>3.84 ปี</td>
+            <td>25,624,998</td>
+          </tr>
+          <tr>
+            <td><strong>กรณี C: เน้นเปิดไฟสปอร์ตไลท์กลางคืน</strong><br><span style="font-size:0.82rem;color:#64748b;">กลางวันคนน้อย เน้นส่งขายคืนการไฟฟ้า</span></td>
+            <td>25% / 75%</td>
+            <td>95,812</td>
+            <td>287,438</td>
+            <td>431,156</td>
+            <td>632,362</td>
+            <td>1,003,519</td>
+            <td>5.04 ปี</td>
+            <td>18,357,604</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. ตารางกระแสเงินสดรายปี (Cash Flow 25 ปี — กรณีมาตรฐาน 40% / 60%)</h2>
+    <p style="font-size:0.88rem;color:var(--muted);margin-bottom:10px;">*คำนวณรวมอัตราเสื่อมสภาพแผง 0.5% ต่อปี และค่าบำรุงรักษา/ล้างแผง (O&M) เริ่มต้น 60,000 บาท/ปี (ปรับเพิ่ม 1% ต่อปี)</p>
+    <div style="overflow-x:auto; max-height: 420px;">
+      <table id="cfTable">
+        <thead>
+          <tr>
+            <th>ปีที่</th>
+            <th>ไฟที่ผลิตได้ (kWh)</th>
+            <th>ประหยัดค่าไฟ (บาท)</th>
+            <th>ขายคืนการไฟฟ้า (บาท)</th>
+            <th>ค่า O&M (บาท)</th>
+            <th>กระแสเงินสดสุทธิ (บาท)</th>
+            <th>กระแสเงินสดสะสม (บาท)</th>
+          </tr>
+        </thead>
+        <tbody id="cfBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h2>4. สมมติฐานทางวิศวกรรมและการเงิน</h2>
+      <ul class="clean">
+        <li><strong>งบลงทุนรวม (CAPEX):</strong> 5,000,000 บาท สำหรับกำลังการผลิตติดตั้ง 250 kWp (เฉลี่ย 20,000 บาท/kWp รวมงานติดตั้งและยื่นขออนุญาตขนานไฟ)</li>
+        <li><strong>พื้นที่ติดตั้ง:</strong> ใช้พื้นที่หลังคาเลนไดร์ฟ (Driving Bays) หรือหลังคาอาคารคลับเฮาส์ ประมาณ 1,200 – 1,350 ตร.ม.</li>
+        <li><strong>อัตราค่าไฟฟ้าอ้างอิง:</strong> ค่าไฟธุรกิจช่วง On-Peak (จ.-ศ. 09:00-22:00 น.) เฉลี่ย 4.50 บาท/หน่วย และอัตรารับซื้อไฟฟ้าคืน (FiT) 2.20 บาท/หน่วย</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>5. คำแนะนำเชิงกลยุทธ์เพื่อเพิ่มผลตอบแทน</h2>
+      <ul class="clean">
+        <li><strong>เพิ่มโหลดช่วงกลางวัน:</strong> หากเปิดโซนคาเฟ่ ห้องซิมูเลเตอร์ (Golf Simulator) หรือจัดโปรโมชันลดราคาค่าลูกช่วง 10:00 – 16:00 น. จะช่วยดึงสัดส่วนใช้เองจาก 40% เป็น 60% ทำให้คืนทุนเร็วขึ้นเหลือเพียง <strong>3.84 ปี</strong></li>
+        <li><strong>ตรวจสอบขนาดหม้อแปลงและโควตาขายไฟ:</strong> ขนาด 250 kW เป็นขนาดค่อนข้างใหญ่ ควรตรวจสอบพิกัดหม้อแปลงของสนามและโควตาการรับซื้อไฟคืนของสายป้อนการไฟฟ้า (MEA/PEA) ในพื้นที่ก่อนทำสัญญา</li>
+        <li><strong>บริหารความคุ้มค่าเงินลงทุน:</strong> ต้นทุน 20,000 บาท/kW ถือว่าคุ้มค่ามาก ทำให้แม้เน้นขายคืนการไฟฟ้าถึง 75% (กรณี C) ก็ยังคืนทุนได้ภายใน <strong>5.04 ปี</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>
+    จัดทำเพื่อประกอบการตัดสินใจลงทุนโครงการโซล่าเซลล์ • ตัวเลขประมาณการอ้างอิงอัตราค่าไฟและเกณฑ์รับซื้อไฟฟ้าในประเทศไทย
+  </footer>
+</div>
+
+<script>
+  const CAPEX = 5000000;
+  const ANNUAL_GEN = 383250;
+  const TOU_RATE = 4.50;
+  const FIT_RATE = 2.20;
+  const OM_BASE = 60000;
+  const DEG = 0.005;
+
+  const fmt = (n) => Math.round(n).toLocaleString('th-TH');
+
+  function simulate(selfPct) {
+    const expPct = 1 - selfPct;
+    let cum = -CAPEX;
+    let payback = null;
+    const rows = [];
+
+    for (let yr = 1; yr <= 25; yr++) {
+      const gen = ANNUAL_GEN * Math.pow(1 - DEG, yr - 1);
+      const save = gen * selfPct * TOU_RATE;
+      const exp = gen * expPct * FIT_RATE;
+      const om = OM_BASE * Math.pow(1.01, yr - 1);
+      const net = save + exp - om;
+      const prevCum = cum;
+      cum += net;
+      if (payback === null && cum >= 0) {
+        payback = (yr - 1) + (-prevCum / net);
+      }
+      rows.push({ yr, gen, save, exp, om, net, cum });
+    }
+    return { rows, payback, profit25: cum };
+  }
+
+  function render(selfPercentInt) {
+    const selfPct = selfPercentInt / 100;
+    const expPercentInt = 100 - selfPercentInt;
+    document.getElementById('selfLabel').textContent = selfPercentInt + '%';
+    document.getElementById('expLabel').textContent = expPercentInt + '%';
+    document.getElementById('barSelf').style.width = selfPercentInt + '%';
+    document.getElementById('barExp').style.width = expPercentInt + '%';
+
+    const res = simulate(selfPct);
+    const yr1 = res.rows[0];
+    document.getElementById('simSave').textContent = fmt(yr1.save) + ' บาท';
+    document.getElementById('simExp').textContent = fmt(yr1.exp) + ' บาท';
+    document.getElementById('simNet').textContent = fmt(yr1.net) + ' บาท';
+    document.getElementById('simPayback').textContent = res.payback ? res.payback.toFixed(2) + ' ปี' : '> 25 ปี';
+    document.getElementById('simProfit25').textContent = fmt(res.profit25) + ' บาท';
+
+    const tbody = document.getElementById('cfBody');
+    tbody.innerHTML = '';
+    res.rows.forEach(r => {
+      const tr = document.createElement('tr');
+      if (r.cum >= 0 && r.cum - r.net < 0) tr.className = 'highlight-row';
+      tr.innerHTML = `
+        <td>ปีที่ ${r.yr}</td>
+        <td>${fmt(r.gen)}</td>
+        <td>${fmt(r.save)}</td>
+        <td>${fmt(r.exp)}</td>
+        <td>${fmt(r.om)}</td>
+        <td>${fmt(r.net)}</td>
+        <td style="color:${r.cum >= 0 ? '#1b4332' : '#dc2626'};font-weight:600;">${fmt(r.cum)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('selfSlider').addEventListener('input', (e) => {
+    render(parseInt(e.target.value, 10));
+  });
+
+  render(40);
+</script>
+</body>
+</html>
